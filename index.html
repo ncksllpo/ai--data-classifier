@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 数据分类处理台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Data Classifier</p>
+          <h1>AI 数据分类处理台</h1>
+        </div>
+        <div class="status-strip" aria-live="polite">
+          <span id="server-status" class="status-dot"></span>
+          <span id="server-label">本地智能模式</span>
+        </div>
+      </header>
+
+      <section class="workspace" aria-label="数据分类工作台">
+        <aside class="control-panel" aria-label="分类配置">
+          <div class="section-title">
+            <span>数据源</span>
+            <button id="sample-button" type="button" class="ghost-button">示例</button>
+          </div>
+
+          <label id="drop-zone" class="drop-zone" for="file-input">
+            <input id="file-input" type="file" multiple />
+            <span class="drop-title">选择或拖入数据文件</span>
+            <span id="file-hint" class="drop-meta">支持文本、表格、代码、文档、媒体、压缩包等文件识别</span>
+          </label>
+
+          <div class="section-title with-gap">
+            <span>分类目标</span>
+            <button id="reset-categories" type="button" class="icon-button" aria-label="恢复默认分类" title="恢复默认分类">↺</button>
+          </div>
+          <textarea id="category-input" spellcheck="false"></textarea>
+
+          <fieldset class="mode-group">
+            <legend>识别方式</legend>
+            <label>
+              <input type="radio" name="mode" value="local" checked />
+              <span>本地智能</span>
+            </label>
+            <label>
+              <input type="radio" name="mode" value="ai" />
+              <span>AI 服务</span>
+            </label>
+          </fieldset>
+
+          <label class="switch-row">
+            <input id="auto-category" type="checkbox" checked />
+            <span>允许自动补充类别</span>
+          </label>
+          <label class="switch-row">
+            <input id="deep-sample" type="checkbox" checked />
+            <span>读取文本内容抽样</span>
+          </label>
+
+          <button id="analyze-button" type="button" class="primary-button">开始识别分类</button>
+        </aside>
+
+        <section class="results-panel" aria-label="分类结果">
+          <div class="metrics-grid">
+            <div class="metric">
+              <span>文件</span>
+              <strong id="metric-files">0</strong>
+            </div>
+            <div class="metric">
+              <span>类型</span>
+              <strong id="metric-types">0</strong>
+            </div>
+            <div class="metric">
+              <span>类别</span>
+              <strong id="metric-categories">0</strong>
+            </div>
+            <div class="metric">
+              <span>平均置信度</span>
+              <strong id="metric-confidence">0%</strong>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="tabs" role="tablist" aria-label="结果视图">
+              <button id="tab-results" type="button" class="tab active" data-view="results" role="tab" aria-selected="true">结果</button>
+              <button id="tab-groups" type="button" class="tab" data-view="groups" role="tab" aria-selected="false">分组</button>
+              <button id="tab-pipeline" type="button" class="tab" data-view="pipeline" role="tab" aria-selected="false">处理</button>
+            </div>
+            <div class="actions">
+              <button id="export-csv" type="button" class="ghost-button" disabled>CSV</button>
+              <button id="export-json" type="button" class="ghost-button" disabled>JSON</button>
+            </div>
+          </div>
+
+          <div id="empty-state" class="empty-state">
+            <h2>等待数据</h2>
+            <p>把文件放进左侧后，系统会识别类型、推断类别、给出处理步骤。</p>
+          </div>
+
+          <div id="result-view" class="view active">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>文件</th>
+                    <th>识别类型</th>
+                    <th>分类</th>
+                    <th>置信度</th>
+                    <th>建议处理</th>
+                  </tr>
+                </thead>
+                <tbody id="result-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="groups-view" class="view">
+            <div id="group-list" class="group-list"></div>
+          </div>
+
+          <div id="pipeline-view" class="view">
+            <div id="pipeline-list" class="pipeline-list"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

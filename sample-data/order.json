@@ -1,0 +1,7 @@
+{
+  "order_id": "A1024",
+  "customer": "张三",
+  "product": "sensor",
+  "amount": 3699,
+  "payment_status": "paid"
+}

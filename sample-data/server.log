@@ -1,0 +1,3 @@
+2026-06-13 10:20:11 INFO api request path=/orders latency=84ms
+2026-06-13 10:21:45 WARN payment retry count=2 request_id=pay-203
+2026-06-13 10:22:02 ERROR database timeout query=select_orders
