@@ -106,7 +106,7 @@ const pipelineByType = {
 const state = {
   files: [],
   results: [],
-  server: { available: false, aiEnabled: false, model: "" },
+  server: { available: false, aiEnabled: false, model: "", provider: "" },
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -119,6 +119,8 @@ const elements = {
   resetCategories: $("#reset-categories"),
   sampleButton: $("#sample-button"),
   analyzeButton: $("#analyze-button"),
+  testAiButton: $("#test-ai-button"),
+  aiTestResult: $("#ai-test-result"),
   serverStatus: $("#server-status"),
   serverLabel: $("#server-label"),
   autoCategory: $("#auto-category"),
@@ -176,6 +178,7 @@ function bindEvents() {
 
   elements.sampleButton.addEventListener("click", loadSamples);
   elements.analyzeButton.addEventListener("click", analyze);
+  elements.testAiButton.addEventListener("click", testAiConnection);
   elements.exportCsv.addEventListener("click", exportCsv);
   elements.exportJson.addEventListener("click", exportJson);
 
@@ -191,11 +194,46 @@ async function checkServer() {
     const data = await response.json();
     state.server = data;
     elements.serverStatus.classList.toggle("online", Boolean(data.aiEnabled));
-    elements.serverLabel.textContent = data.aiEnabled ? `AI 服务已连接：${data.model}` : "本地智能模式";
+    elements.serverLabel.textContent = data.aiEnabled ? `AI 服务已连接：${data.model}` : "服务已启动，AI 未配置";
+    elements.testAiButton.disabled = false;
+    setAiTestMessage(data.aiEnabled ? `${data.provider} 已配置` : "需要配置 .env 后启用 AI", data.aiEnabled ? "ok" : "warn");
   } catch {
+    state.server = { available: false, aiEnabled: false, model: "", provider: "" };
     elements.serverStatus.classList.remove("online");
     elements.serverLabel.textContent = "本地智能模式";
+    elements.testAiButton.disabled = true;
+    setAiTestMessage("启动服务后可测试 AI 连接", "");
   }
+}
+
+async function testAiConnection() {
+  elements.testAiButton.disabled = true;
+  elements.testAiButton.textContent = "测试中...";
+  setAiTestMessage("正在请求 AI 服务...", "");
+
+  try {
+    const response = await fetch("./api/ai-test", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) {
+      throw new Error(data.error || "AI 连接测试失败");
+    }
+    setAiTestMessage(`连接成功：${data.model}，${data.latencyMs}ms`, "ok");
+  } catch (error) {
+    setAiTestMessage(error.message || "AI 连接测试失败", "warn");
+  } finally {
+    elements.testAiButton.disabled = !state.server.available;
+    elements.testAiButton.textContent = "测试 AI";
+  }
+}
+
+function setAiTestMessage(message, tone) {
+  elements.aiTestResult.textContent = message;
+  elements.aiTestResult.classList.toggle("ok", tone === "ok");
+  elements.aiTestResult.classList.toggle("warn", tone === "warn");
 }
 
 async function ingestFiles(files) {
